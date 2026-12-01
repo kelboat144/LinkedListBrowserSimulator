@@ -1,11 +1,122 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linked List Browser</title><style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f8;font-family:Inter,Arial;color:#17233b}header{background:#1f2a44;color:white;padding:18px 24px}header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#cbd5e5}.wrap{max-width:1200px;margin:20px auto;padding:0 16px}.toolbar,.card{background:white;border-radius:14px;padding:15px;margin-bottom:15px;box-shadow:0 5px 18px #1f2a4410}.toolbar{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 14px;background:#3b6fd4;color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(.92)}.gray{background:#65748a}.amber{background:#ffb84d;color:#17233b}.red{background:#d9534f}input{flex:1;min-width:200px;padding:12px;border:1px solid #ccd5e3;border-radius:9px;font-size:15px}.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}.page{min-height:170px;display:grid;place-content:center;text-align:center;padding:20px}.page h2{font-size:30px;color:#1f2a44}.muted{color:#64748b}.list{overflow:auto;max-height:230px}.item{padding:9px;border-bottom:1px solid #e8edf4;cursor:pointer}.item.active{background:#ffedc7;font-weight:bold}.nodes{display:flex;gap:30px;overflow:auto;padding:15px}.node{flex:0 0 140px;border:2px solid #263652;border-radius:12px;background:#deebff;padding:12px;text-align:center;position:relative}.node.current{background:#ffb84d}.node small{display:block;margin-top:7px}.sectiontitle{font-weight:800;margin-bottom:12px}.empty{color:#718096;padding:12px}.status{padding:8px;color:#567}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab.active{background:#ffb84d;color:#17233b}@media(max-width:850px){.layout{grid-template-columns:1fr}.toolbar input{width:100%}}</style></head><body><header><h1>🧭 Linked List Browser Simulator</h1><p>Explore browser operations powered by handwritten data structures</p></header><main class="wrap"><div class="card"><div class="tabs" id="tabs"></div></div><div class="toolbar"><button onclick="act('back')">← Back</button><button onclick="act('forward')">Forward →</button><button onclick="act('newtab')">＋ New tab</button><button class="gray" onclick="act('prev')">‹ Previous tab</button><button class="gray" onclick="act('next')">Next tab ›</button><button class="red" onclick="act('closetab')">Close tab</button><button class="gray" onclick="act('reopen')">Reopen tab</button></div><div class="toolbar"><input id="url" placeholder="Enter a URL or search term…"><button onclick="visit()">Go / Search</button><button class="amber" onclick="act('bookmark')">☆ Bookmark</button></div><div class="layout"><section><div class="card page" id="page"><h2>New Tab</h2><p class="muted">Type a website or search above</p></div><div class="card"><div class="sectiontitle">History — doubly linked list</div><div class="nodes" id="historyNodes"></div><div id="history" class="list"></div><div class="toolbar"><button class="red" onclick="deleteSelected()">Delete selected</button><button class="gray" onclick="act('clear')">Clear history</button></div></div></section><aside><div class="card"><div class="sectiontitle">Bookmarks — sorted singly linked list</div><div id="bookmarks" class="list"></div><button class="gray" onclick="unbookmark()">Remove selected bookmark</button></div><div class="card"><div class="sectiontitle">Data structure guide</div><p><b>History:</b> doubly linked list — back/forward navigation.</p><p><b>Tabs:</b> circular doubly linked list — cycling between tabs.</p><p><b>Bookmarks:</b> sorted singly linked list — alphabetical insertion.</p><p><b>Closed tabs:</b> linked stack — last closed tab is reopened first.</p></div></aside></div><div class="card status" id="status">Ready.</div></main><script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linked List Browser Simulator</title>
+<style>
+:root{--navy:#1d2b45;--blue:#3d6ed0;--pale:#edf3fc;--line:#cbd6e5;--ink:#18243a;--muted:#66758b;--gold:#ffc15a}
+*{box-sizing:border-box}body{margin:0;background:#eef2f8;color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px max(18px,calc((100% - 1200px)/2))}
+header h1{margin:0;font-size:clamp(21px,3vw,28px)}header p{margin:6px 0 0;color:#c9d5e7}
+.wrap{max-width:1200px;margin:20px auto;padding:0 16px}.card,.toolbar{background:#fff;border-radius:14px;padding:15px;margin-bottom:15px;box-shadow:0 5px 18px #1f2a4410}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button:hover{filter:brightness(.94)}button:disabled{opacity:.4;cursor:not-allowed}.gray{background:#65748a}.gold{background:var(--gold);color:#18243a}.red{background:#cf514e}
+input{flex:1;min-width:220px;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:15px}.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:15px}.page{min-height:175px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px}.page h2{font-size:clamp(22px,3vw,30px);color:var(--navy);overflow-wrap:anywhere}.muted{color:var(--muted)}.sectiontitle{font-weight:800;margin-bottom:10px}.list{overflow:auto;max-height:220px}.item{padding:9px;border-bottom:1px solid #e8edf4;cursor:pointer;overflow-wrap:anywhere}.item.active{background:#fff0cf;font-weight:700}.nodes{display:flex;align-items:center;gap:0;overflow-x:auto;padding:18px 8px 24px;min-height:120px}.node{flex:0 0 145px;border:2px solid #344761;border-radius:12px;background:#deebff;padding:12px;text-align:center;position:relative;overflow-wrap:anywhere}.node.current{background:#ffdda0;border-color:#b87b1d}.node small{display:block;margin-top:7px;color:#4c5b70}.link-arrow{flex:0 0 42px;text-align:center;color:#2d5eae;font-size:25px;font-weight:900;position:relative}.link-arrow small{display:block;font-size:10px;color:#64748b;font-weight:700}.diagram-note{font-size:12px;color:var(--muted);margin:0 0 5px}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab.active{background:var(--gold);color:#18243a}.structure{margin-top:14px;padding-top:13px;border-top:1px solid #edf0f5}.stack-node{display:inline-block;background:#f2e9ff;border:2px solid #7751a5;border-radius:9px;padding:10px 14px;margin:5px;text-align:center}.status{padding:10px;color:#52637a}.external{margin-top:14px;padding:12px;border:1px solid #dce5f1;border-radius:10px;background:#f8faff;width:100%;overflow-wrap:anywhere}.external a{color:#285bb4}.empty{color:#718096;padding:12px}.pill{font-size:11px;background:#e8eef8;color:#42546d;border-radius:99px;padding:3px 7px;margin-left:4px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.toolbar input{width:100%}.node{flex-basis:125px}.link-arrow{flex-basis:30px}}
+</style></head>
+<body>
+<header><h1>🧭 Linked List Browser Simulator</h1><p>Interactive browser operations powered by manually implemented Java data structures</p></header>
+<main class="wrap">
+<div class="card"><div class="sectiontitle">Browser tabs <span class="pill">Circular doubly linked list</span></div><div class="tabs" id="tabs"></div><div class="structure"><p class="diagram-note">Circular links: each tab points to its next and previous tab, including the first and last tabs.</p><div class="nodes" id="tabDiagram"></div></div></div>
+<div class="toolbar">
+<button onclick="act('back')">← Back</button><button onclick="act('forward')">Forward →</button>
+<button onclick="act('newtab')">＋ New tab</button><button class="gray" onclick="act('prev')">‹ Previous tab</button>
+<button class="gray" onclick="act('next')">Next tab ›</button><button class="red" onclick="act('closetab')">Close tab</button>
+<button class="gray" onclick="act('reopen')">Reopen last closed</button>
+</div>
+<div class="toolbar"><input id="url" placeholder="Enter a website (example.com) or search term…">
+<button onclick="visit()">Go / Search</button><button class="gold" onclick="act('bookmark')">☆ Bookmark</button></div>
+<div class="layout">
+<section>
+<div class="card page" id="page"><h2>New Tab</h2><p class="muted">Type a website or search above.</p><div id="externalAction"></div></div>
+<div class="card"><div class="sectiontitle">Page history <span class="pill">Doubly linked list</span></div>
+<p class="diagram-note">Each node has a previous (prev) and next pointer. The current page is highlighted.</p>
+<div class="nodes" id="historyNodes"></div><div id="history" class="list"></div>
+<div class="toolbar"><button class="red" onclick="deleteSelected()">Delete selected</button><button class="gray" onclick="act('clear')">Clear history</button></div></div>
+</section>
+<aside>
+<div class="card"><div class="sectiontitle">Bookmarks <span class="pill">Sorted singly linked list</span></div>
+<p class="diagram-note">Each bookmark node points to the next node in alphabetical order.</p><div class="nodes" id="bookmarkNodes"></div>
+<div id="bookmarks" class="list"></div><button class="gray" onclick="unbookmark()">Remove selected bookmark</button></div>
+<div class="card"><div class="sectiontitle">Recently closed tabs <span class="pill">Linked stack (LIFO)</span></div>
+<p class="diagram-note">The most recently closed tab is at the top and will be reopened first.</p><div id="closedStack"></div></div>
+
+</aside></div>
+<div class="card status" id="status">Ready.</div>
+</main>
+<script>
 let state={},selectedHistory='',selectedBookmark='';
-async function act(a,data={}){let r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});state=await r.json();render();document.getElementById('status').textContent='Operation: '+a+' — structure updated.'}
-async function visit(){let u=document.getElementById('url').value.trim();if(!u)return;await act('visit',{url:u});if(!u.includes(' ')&&u.includes('.')){let link=u.includes('://')?u:'https://'+u;window.open(link,'_blank')}else window.open('https://www.google.com/search?q='+encodeURIComponent(u),'_blank')}
+async function act(action,data={}) {
+  try {
+    const response=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(!response.ok) throw new Error('Server returned '+response.status);
+    state=await response.json();render();
+    document.getElementById('status').textContent='Operation: '+action+' — data structures updated.';
+  } catch(error) { document.getElementById('status').textContent='Could not complete operation: '+error.message; }
+}
+async function visit(){
+  const value=document.getElementById('url').value.trim();if(!value)return;
+  await act('visit',{url:value});
+}
+function externalTarget(value){
+  if(!value)return '';
+  if(/\s/.test(value))return 'https://www.google.com/search?q='+encodeURIComponent(value);
+  if(/^https?:\/\//i.test(value))return value;
+  if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value))return 'https://'+value;
+  return 'https://www.google.com/search?q='+encodeURIComponent(value);
+}
+function openExternal(){
+  const active=(state.tabs||[]).find(t=>t.active);
+  if(!active||!active.current)return;
+  const target=externalTarget(active.current);
+  window.open(target,'_blank','noopener,noreferrer');
+}
 function deleteSelected(){if(selectedHistory)act('delete',{url:selectedHistory})}
 function unbookmark(){if(selectedBookmark)act('unbookmark',{url:selectedBookmark})}
-function render(){let tabs=document.getElementById('tabs');tabs.innerHTML='';(state.tabs||[]).forEach(t=>{let b=document.createElement('button');b.textContent='Tab '+t.id+(t.current?' — '+t.current:' — New');b.className='tab '+(t.active?'active':'');b.onclick=()=>act('select',{id:String(t.id)});tabs.appendChild(b)});let active=(state.tabs||[]).find(t=>t.active);let p=document.getElementById('page');if(active&&active.current){p.innerHTML='<h2>'+esc(active.current)+'</h2><p class="muted">Page recorded in this simulated browser history. External page opened separately.</p>'}else p.innerHTML='<h2>New Tab</h2><p class="muted">Type a website or search above</p>';let nodes=document.getElementById('historyNodes');nodes.innerHTML='';let hist=document.getElementById('history');hist.innerHTML='';(active?.history||[]).forEach(x=>{let n=document.createElement('div');n.className='node '+(x.current?'current':'');n.innerHTML=esc(x.url)+'<small>'+x.time+(x.current?' • CURRENT':'')+'</small>';nodes.appendChild(n);let row=document.createElement('div');row.className='item '+(x.current?'active':'');row.textContent=x.url+' — '+x.time;row.onclick=()=>{selectedHistory=x.url;row.classList.add('active')};hist.appendChild(row)});if(!hist.children.length)hist.innerHTML='<div class="empty">History is empty.</div>';let bm=document.getElementById('bookmarks');bm.innerHTML='';(state.bookmarks||[]).forEach(u=>{let row=document.createElement('div');row.className='item';row.textContent=u;row.onclick=()=>{selectedBookmark=u;document.getElementById('url').value=u};row.ondblclick=()=>{document.getElementById('url').value=u;visit()};bm.appendChild(row)});if(!bm.children.length)bm.innerHTML='<div class="empty">No bookmarks yet.</div>'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')visit()});fetch('/api/state').then(r=>r.json()).then(s=>{state=s;render()});
+function nodeMarkup(label,sub='',current=false){return `<div class="node ${current?'current':''}">${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</div>`}
+function arrowMarkup(label){return `<div class="link-arrow">→<small>${label}</small></div>`}
+function render(){
+  const allTabs=state.tabs||[],tabs=document.getElementById('tabs'),tabDiagram=document.getElementById('tabDiagram');
+  tabs.innerHTML='';tabDiagram.innerHTML='';
+  allTabs.forEach((tab,index)=>{
+    const button=document.createElement('button');button.textContent='Tab '+tab.id+(tab.current?' — '+tab.current:' — New');
+    button.className='tab '+(tab.active?'active':'');button.onclick=()=>act('select',{id:String(tab.id)});tabs.appendChild(button);
+    tabDiagram.insertAdjacentHTML('beforeend',nodeMarkup('Tab '+tab.id,tab.active?'ACTIVE':'open tab',tab.active));
+    tabDiagram.insertAdjacentHTML('beforeend',arrowMarkup(index===allTabs.length-1?'next → first':'next / prev'));
+  });
+  if(allTabs.length)tabDiagram.insertAdjacentHTML('beforeend',`<div class="empty">↺ circular connection back to Tab ${allTabs[0].id}</div>`);
+  const active=allTabs.find(t=>t.active),page=document.getElementById('page'),external=document.getElementById('externalAction');
+  external.innerHTML='';
+  if(active&&active.current){
+    page.querySelector('h2').textContent=active.current;
+    page.querySelector('.muted').textContent='This address is recorded in the simulator. It will not open automatically.';
+    const target=externalTarget(active.current);
+    external.innerHTML=`<div class="external"><div><b>Destination:</b> <a href="${esc(target)}" target="_blank" rel="noopener noreferrer">${esc(target)}</a></div><p class="muted">Choose when to leave the simulator.</p><button onclick="openExternal()">Open in Browser ↗</button></div>`;
+  } else {
+    page.querySelector('h2').textContent='New Tab';page.querySelector('.muted').textContent='Type a website or search above.';
+  }
+  const history=active?.history||[],historyNodes=document.getElementById('historyNodes'),historyList=document.getElementById('history');
+  historyNodes.innerHTML='';historyList.innerHTML='';
+  history.forEach((entry,index)=>{
+    historyNodes.insertAdjacentHTML('beforeend',nodeMarkup(entry.url,`${entry.time}${entry.current?' • CURRENT':''}`,entry.current));
+    if(index<history.length-1)historyNodes.insertAdjacentHTML('beforeend',arrowMarkup('next'));
+    const row=document.createElement('div');row.className='item '+(entry.current?'active':'');row.textContent=entry.url+' — '+entry.time;
+    row.onclick=()=>{selectedHistory=entry.url;render()};historyList.appendChild(row);
+  });
+  if(!history.length){historyNodes.innerHTML='<div class="empty">HEAD / TAIL → null</div>';historyList.innerHTML='<div class="empty">History is empty.</div>';}
+  const bookmarks=state.bookmarks||[],bmNodes=document.getElementById('bookmarkNodes'),bmList=document.getElementById('bookmarks');
+  bmNodes.innerHTML='';bmList.innerHTML='';
+  bookmarks.forEach((url,index)=>{
+    bmNodes.insertAdjacentHTML('beforeend',nodeMarkup(url,index===0?'HEAD': 'bookmark'));
+    bmNodes.insertAdjacentHTML('beforeend',arrowMarkup(index===bookmarks.length-1?'null':'next'));
+    const row=document.createElement('div');row.className='item';row.textContent=url;
+    row.onclick=()=>{selectedBookmark=url;document.getElementById('url').value=url;render()};bmList.appendChild(row);
+  });
+  if(!bookmarks.length){bmNodes.innerHTML='<div class="empty">HEAD → null</div>';bmList.innerHTML='<div class="empty">No bookmarks yet.</div>';}
+  const stack=document.getElementById('closedStack'),closed=state.closedTabs||[];stack.innerHTML='';
+  if(!closed.length)stack.innerHTML='<div class="empty">TOP → null (no closed tabs)</div>';
+  else closed.forEach((tab,index)=>stack.insertAdjacentHTML('beforeend',`<div class="stack-node">${index===0?'TOP → ':''}Tab ${tab.id}<small>${esc(tab.current||'New tab')}</small></div>${index<closed.length-1?'<div>↓ next</div>':''}`));
+}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')visit()});
+fetch('/api/state').then(r=>r.json()).then(s=>{state=s;render()}).catch(()=>document.getElementById('status').textContent='Could not load application state. Check the server logs.');
 </script></body></html>

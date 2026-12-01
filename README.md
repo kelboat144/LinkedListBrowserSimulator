@@ -1,18 +1,25 @@
 # Linked List Browser Simulator (Web)
 
-A web-deployable Java application demonstrating custom data structures:
-- Doubly linked page history
-- Circular doubly linked tab manager
-- Sorted singly linked bookmarks
-- Linked stack of closed tabs
+A web-deployable Java application demonstrating manually implemented data structures:
+
+- **History:** doubly linked list (previous and next pointers)
+- **Tabs:** circular doubly linked list
+- **Bookmarks:** sorted singly linked list
+- **Recently closed tabs:** linked stack (LIFO)
+
+The frontend now displays pointer-style diagrams for all four structures. Entering a page records it in the simulator; it does **not** open an external website automatically. Use the **Open in Browser** button when you want to open the destination in a separate browser tab.
 
 ## Run locally
-Install Java 17 and Maven. From this folder run:
+
+Install Java 17 and Maven, then run:
+
 ```bash
 mvn package
 java -jar target/linked-list-browser-1.0.jar
 ```
-Then open http://localhost:8080.
 
-## Deployment
-Deploy this repository to a Docker-compatible host (for example Render) using the Dockerfile. The service listens on PORT.
+Open `http://localhost:8080`.
+
+## Deploy
+
+Deploy this repository to a Docker-compatible host such as Render using the included `Dockerfile`. The server reads the hosting platform's `PORT` environment variable.
