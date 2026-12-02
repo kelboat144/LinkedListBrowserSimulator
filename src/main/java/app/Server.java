@@ -86,7 +86,7 @@ public class Server {
         }
         String requestBody = body(x);
         String url = get(requestBody, "url");
-        if (tabs.current == null) tabs.newTab();
+        if (tabs.current == null && !path.equals("/api/newtab")) { reply(x, 200, state()); return; }
 
         switch (path) {
             case "/api/visit":
@@ -100,7 +100,7 @@ public class Server {
             case "/api/closetab":
                 Tab closedTab = tabs.closeCurrent();
                 if (closedTab != null) closed.push(closedTab);
-                if (tabs.current == null) tabs.newTab();
+                if (tabs.current == null) tabs.nextId = 1;   // last tab closed: browser is empty
                 break;
             case "/api/reopen":
                 Tab reopened = closed.pop();
